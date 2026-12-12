@@ -1,0 +1,24 @@
+{
+  "name": "hoistline",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "email": "aijacob@oldport.ae"
+  },
+  "metadata": {
+    "description": "Social link preview checks for every major platform."
+  },
+  "plugins": [
+    {
+      "name": "hoistline",
+      "source": "./",
+      "description": "Check how links preview on WhatsApp, LinkedIn, X, Facebook, Slack, Telegram, Discord and iMessage, and fix the meta tags.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Athul Iyju Jacob",
+        "email": "aijacob@oldport.ae"
+      },
+      "license": "MIT",
+      "keywords": ["open-graph", "link-preview", "seo"]
+    }
+  ]
+}

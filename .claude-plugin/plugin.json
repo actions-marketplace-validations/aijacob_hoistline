@@ -1,0 +1,13 @@
+{
+  "name": "hoistline",
+  "version": "0.1.0",
+  "description": "See your link before your audience does. Check social link previews as every major crawler and fix the meta tags.",
+  "author": {
+    "name": "Athul Iyju Jacob",
+    "email": "aijacob@oldport.ae"
+  },
+  "homepage": "https://github.com/aijacob/hoistline",
+  "repository": "https://github.com/aijacob/hoistline",
+  "license": "MIT",
+  "keywords": ["open-graph", "og-image", "link-preview", "social", "seo", "wordpress"]
+}

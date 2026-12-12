@@ -1,0 +1,827 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/aijacob/hoistline/main/schema/hoistline.config.schema.json",
+  "title": "hoistline configuration",
+  "description": "Configuration for hoistline, read from hoistline.config.json at the project root. Command line flags override these values.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://"
+      },
+      "description": "Page URLs to check."
+    },
+    "list": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Path to a text file with one URL per line, relative to this config file."
+    },
+    "sitemap": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https?://",
+      "description": "Sitemap or sitemap index URL. Nested sitemaps are followed."
+    },
+    "maxPages": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 50,
+      "description": "Maximum number of pages to check."
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "facebook",
+          "linkedin",
+          "x",
+          "whatsapp",
+          "slack",
+          "telegram",
+          "discord",
+          "imessage"
+        ]
+      },
+      "uniqueItems": true,
+      "description": "Platforms to fetch as. Defaults to all."
+    },
+    "failOn": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warning",
+        "info",
+        "none"
+      ],
+      "default": "error",
+      "description": "Lowest severity that makes the run exit with code 1."
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 10000,
+      "description": "Timeout per request in milliseconds."
+    },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 4,
+      "description": "Parallel requests."
+    },
+    "rendered": {
+      "type": "boolean",
+      "default": false,
+      "description": "Also render pages with Playwright and flag tags added by JavaScript."
+    },
+    "whatsappMaxKb": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 300,
+      "description": "Preview image size in KB above which the WhatsApp warning fires. Platform limits change; confirm current guidance."
+    },
+    "lateTagKb": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 512,
+      "description": "Byte offset in KB after which preview tags count as late."
+    },
+    "truncation": {
+      "type": "object",
+      "description": "Override approximate visible characters per platform.",
+      "additionalProperties": false,
+      "properties": {
+        "facebook": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "linkedin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "x": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "whatsapp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "slack": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "telegram": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "discord": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "imessage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "description": "Turn rules off or change their severity.",
+      "additionalProperties": false,
+      "properties": {
+        "page-unreachable": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The page could not be fetched by any crawler."
+        },
+        "page-status": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The page returns an HTTP error status to every crawler."
+        },
+        "not-html": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The page is not served as HTML."
+        },
+        "crawler-blocked": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "One platform crawler gets an error status while others get the page."
+        },
+        "crawler-challenged": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A platform crawler receives a firewall challenge page instead of the page."
+        },
+        "crawler-error": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A platform crawler fetch failed with a network error or timeout."
+        },
+        "bot-html-differs": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "Platforms receive different preview tags for the same URL."
+        },
+        "robots-blocks-preview": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "robots.txt disallows a crawler that is documented to obey it."
+        },
+        "robots-disallowed": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "robots.txt disallows a platform crawler for this path."
+        },
+        "late-meta-tag": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A preview tag sits far into a very large HTML document."
+        },
+        "meta-in-body": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A preview tag appears inside <body> instead of <head>."
+        },
+        "js-only-tag": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A preview tag exists only after JavaScript runs."
+        },
+        "redirect-chain": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The URL redirects before reaching the page."
+        },
+        "missing-og-title": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:title is missing."
+        },
+        "missing-og-description": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:description is missing."
+        },
+        "missing-og-image": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:image is missing."
+        },
+        "missing-og-image-dimensions": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:image:width or og:image:height is missing."
+        },
+        "missing-og-image-alt": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:image:alt is missing."
+        },
+        "missing-og-image-type": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:image:type is missing."
+        },
+        "missing-og-image-secure-url": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:image uses http and og:image:secure_url is missing."
+        },
+        "missing-og-url": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:url is missing."
+        },
+        "missing-og-type": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:type is missing."
+        },
+        "missing-og-site-name": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:site_name is missing."
+        },
+        "missing-twitter-card": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "twitter:card is missing."
+        },
+        "missing-twitter-image": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "twitter:image is missing; X falls back to og:image."
+        },
+        "invalid-twitter-card": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "twitter:card has a value X does not recognise."
+        },
+        "missing-canonical": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The page has no rel=\"canonical\" link."
+        },
+        "missing-favicon": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "No favicon link is declared."
+        },
+        "missing-theme-color": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "theme-color is missing."
+        },
+        "missing-title": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The page has no <title> element."
+        },
+        "empty-tag": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A preview tag is present but empty."
+        },
+        "conflicting-tag": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "A preview tag appears more than once with different values."
+        },
+        "image-relative-url": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image URL is not absolute."
+        },
+        "image-mixed-content": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "An http preview image is used on an https page."
+        },
+        "image-not-https": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is served over http."
+        },
+        "image-unreachable": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image does not return 200."
+        },
+        "image-blocked": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is behind a login or hotlink protection."
+        },
+        "image-not-image": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image URL does not return an image content type."
+        },
+        "image-svg": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is an SVG."
+        },
+        "image-format": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image uses a format with uneven platform support."
+        },
+        "image-unmeasured": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image could not be measured."
+        },
+        "image-too-small": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is smaller than 200x200."
+        },
+        "image-small": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is smaller than 600x315."
+        },
+        "image-aspect": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is far from the 1.91:1 ratio."
+        },
+        "image-dimensions-mismatch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:image:width and og:image:height do not match the real image."
+        },
+        "image-large-file": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image file is larger than the WhatsApp threshold."
+        },
+        "image-huge-file": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview image is larger than 5 MB."
+        },
+        "title-truncated": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The title is longer than some platforms show."
+        },
+        "description-truncated": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The description is longer than some platforms show."
+        },
+        "title-is-site-name": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The preview title is only the site name."
+        },
+        "duplicate-title": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "Several pages share the same preview title."
+        },
+        "duplicate-description": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "Several pages share the same preview description."
+        },
+        "url-mismatch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:url and the canonical URL point to different addresses."
+        },
+        "canonical-mismatch": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "The canonical URL differs from the final URL after redirects."
+        },
+        "mixed-www": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "URLs disagree on www and non-www."
+        },
+        "insecure-url-tag": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:url or canonical uses http on an https page."
+        },
+        "relative-url-tag": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warning",
+            "info"
+          ],
+          "description": "og:url is not an absolute URL."
+        }
+      }
+    },
+    "ignore": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skip URLs that contain one of these strings, or match /regex/flags."
+    }
+  }
+}
