@@ -7,6 +7,25 @@ import { RULES } from '../src/rules.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const file = path.join(root, 'docs', 'rules.md');
+const readme = path.join(root, 'README.md');
+const START = '<!-- rules:start -->';
+const END = '<!-- rules:end -->';
+
+/** The rules table embedded in README.md between the markers. */
+export function renderReadmeRules() {
+  const out = [START, '', '| Rule | Severity | What it catches |', '| --- | --- | --- |'];
+  for (const r of RULES) out.push(`| [\`${r.id}\`](docs/rules.md#${r.id}) | ${r.severity} | ${r.summary} |`);
+  out.push('', END);
+  return out.join('\n');
+}
+
+/** @param {string} text */
+export function withReadmeRules(text) {
+  const a = text.indexOf(START);
+  const b = text.indexOf(END);
+  if (a === -1 || b === -1) return text;
+  return text.slice(0, a) + renderReadmeRules() + text.slice(b + END.length);
+}
 
 const CATEGORY = {
   crawl: 'Crawling, firewalls and robots.txt',
@@ -52,19 +71,25 @@ export function renderRulesDoc() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const doc = renderRulesDoc();
-  if (process.argv.includes('--check')) {
-    let current = '';
+  const readText = (/** @type {string} */ f) => {
     try {
-      current = readFileSync(file, 'utf8');
-    } catch {}
-    if (current.replace(/\r\n/g, '\n') !== doc) {
-      process.stderr.write('docs/rules.md is out of date. Run: npm run docs:rules\n');
+      return readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+    } catch {
+      return '';
+    }
+  };
+  const currentReadme = readText(readme);
+  const nextReadme = withReadmeRules(currentReadme);
+  if (process.argv.includes('--check')) {
+    if (readText(file) !== doc || currentReadme !== nextReadme) {
+      process.stderr.write('docs/rules.md or the README rules table is out of date. Run: npm run docs:rules\n');
       process.exit(1);
     }
-    process.stdout.write('docs/rules.md is up to date.\n');
+    process.stdout.write('docs/rules.md and the README rules table are up to date.\n');
   } else {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, doc);
-    process.stdout.write(`wrote ${path.relative(root, file)}\n`);
+    if (currentReadme && currentReadme !== nextReadme) writeFileSync(readme, nextReadme);
+    process.stdout.write(`wrote ${path.relative(root, file)} and the README rules table\n`);
   }
 }
