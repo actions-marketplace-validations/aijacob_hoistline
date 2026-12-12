@@ -73,7 +73,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
-      - uses: aijacob/hoistline@v0
+      - uses: aijacob/hoistline@v0.1.0
         with:
           urls: ${{ github.event.deployment_status.environment_url }}
           fail-on: error
