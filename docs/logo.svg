@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64" role="img" aria-labelledby="t">
+  <title id="t">hoistline</title>
+  <style>
+    .ink { fill: #1B2A41; }
+    .pole { stroke: #1B2A41; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #E6EBF2; }
+      .pole { stroke: #E6EBF2; }
+    }
+  </style>
+  <path class="pole" d="M12 6v52" stroke-width="4" stroke-linecap="round"/>
+  <path d="M14 10h36l-10 11 10 11H14z" fill="#C8102E"/>
+  <path d="M14 10h17v22H14z" fill="#F2B705"/>
+  <text class="ink" x="62" y="42" font-family="Segoe UI, Inter, -apple-system, Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5">hoistline</text>
+</svg>
