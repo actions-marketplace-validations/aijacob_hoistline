@@ -1,0 +1,23 @@
+name: Feature or rule request
+description: Suggest a new check, platform or output.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong with shared links today, and on which platform?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed check or change
+      description: For a new rule, suggest an id, severity and how hoistline could detect it from the crawler response.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Links to platform documentation or a public URL that shows the behavior.

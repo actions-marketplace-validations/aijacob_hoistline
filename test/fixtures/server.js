@@ -19,6 +19,13 @@ const IMAGES = {
 /** @type {Record<string, Buffer>} */
 const imageCache = {};
 
+/** Demo images for the README screenshot, rendered with hoistline og. */
+const DEMO_IMAGES = {
+  'demo-spring.png': { title: 'Spring Blend is back', subtitle: 'Bright, floral, roasted this week', site: 'Harbor Coffee', bg: '#1B2A41', accent: '#F2B705', template: 'masthead' },
+  'demo-hours.png': { title: 'New cafe hours from Monday', subtitle: 'Open 7am to 10pm, every day', site: 'Harbor Coffee', bg: '#F5F7FA', accent: '#C8102E', template: 'signal' },
+  'demo-team.png': { title: 'Meet the roasting team', site: 'Harbor Coffee', bg: '#1F6F78', accent: '#F2B705', template: 'split', width: 900, height: 900 }
+};
+
 /**
  * @param {string} base
  * @param {Record<string, string|undefined>} o
@@ -58,7 +65,7 @@ function page(headHtml, body = '<h1>Fixture</h1>', before = '') {
 /**
  * @param {http.IncomingMessage} req
  * @param {string} base
- * @returns {{status?: number, headers?: Record<string,string>, body: string|Buffer}|null}
+ * @returns {{status?: number, headers?: Record<string,string>, body: string|Buffer, demo?: string}|null}
  */
 function route(req, base) {
   const url = new URL(req.url || '/', base);
@@ -68,6 +75,7 @@ function route(req, base) {
 
   if (p.startsWith('/img/')) {
     const name = p.slice(5);
+    if (name in DEMO_IMAGES) return { demo: name, body: '' };
     if (name === 'missing.png') return { status: 404, headers: { 'content-type': 'text/html' }, body: 'Not found' };
     if (name === 'protected.png') return { status: 403, headers: { 'content-type': 'text/html' }, body: 'Hotlinking not allowed' };
     if (name === 'login.png') return { status: 302, headers: { location: '/wp-login.php?redirect_to=/img/login.png' }, body: '' };
@@ -107,6 +115,47 @@ function route(req, base) {
   switch (p) {
     case '/good':
       return o({});
+    case '/demo/spring-blend':
+      return o({
+        title: 'Spring Blend is back | Harbor Coffee',
+        description: 'Bright, floral and roasted this week. Order before Friday for weekend delivery.',
+        ogTitle: 'Spring Blend is back',
+        ogDescription: 'Bright, floral and roasted this week. Order before Friday for weekend delivery.',
+        ogSiteName: 'Harbor Coffee',
+        ogImage: `${base}/img/demo-spring.png`,
+        twitterImage: `${base}/img/demo-spring.png`,
+        ogImageAlt: 'Spring Blend is back, on a navy card'
+      });
+    case '/demo/cafe-hours':
+      if (/Twitterbot|LinkedInBot/.test(ua)) {
+        return html('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script src="/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1"></script></body></html>', 403, {
+          server: 'cloudflare',
+          'cf-mitigated': 'challenge'
+        });
+      }
+      return o({
+        title: 'New cafe hours | Harbor Coffee',
+        description: 'From Monday the cafe opens 7am to 10pm, every day.',
+        ogTitle: 'New cafe hours from Monday',
+        ogDescription: 'From Monday the cafe opens 7am to 10pm, every day.',
+        ogSiteName: 'Harbor Coffee',
+        ogImage: `${base}/img/demo-hours.png`,
+        twitterImage: undefined,
+        ogImageAlt: 'New cafe hours from Monday'
+      });
+    case '/demo/team':
+      return o({
+        title: 'Meet the team | Harbor Coffee',
+        ogTitle: 'Meet the people who roast, taste and pack every bag of Harbor Coffee by hand each week',
+        ogDescription: 'Six roasters, one tasting table and a lot of coffee.',
+        description: 'Six roasters, one tasting table and a lot of coffee.',
+        ogSiteName: 'Harbor Coffee',
+        ogImage: `${base}/img/demo-team.png`,
+        ogImageWidth: '900',
+        ogImageHeight: '900',
+        twitterImage: undefined,
+        ogImageAlt: 'Meet the roasting team'
+      });
     case '/bare':
       return html(page('<title>Bare Page</title>'));
     case '/redirect':
@@ -229,10 +278,20 @@ function route(req, base) {
  */
 export function startFixtureServer(opts = {}) {
   const sockets = new Set();
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const host = req.headers.host || '127.0.0.1';
     const base = `http://${host}`;
     const r = route(req, base);
+    if (r && /** @type {any} */ (r).demo) {
+      const name = /** @type {keyof typeof DEMO_IMAGES} */ (/** @type {any} */ (r).demo);
+      if (!imageCache[name]) {
+        const { renderOgImage } = await import('../../src/og/render.js');
+        imageCache[name] = await renderOgImage(DEMO_IMAGES[name]);
+      }
+      res.writeHead(200, { 'content-type': 'image/png' });
+      res.end(imageCache[name]);
+      return;
+    }
     if (!r) {
       res.writeHead(404, { 'content-type': 'text/html' });
       res.end('<h1>404</h1>');
@@ -250,17 +309,28 @@ export function startFixtureServer(opts = {}) {
     sockets.add(s);
     s.on('close', () => sockets.delete(s));
   });
-  return new Promise((resolve) => {
-    server.listen(opts.port || 0, opts.host || '127.0.0.1', () => {
+  // Listen dual-stack when IPv6 is available so "localhost" works whether it
+  // resolves to ::1 (Windows, macOS) or 127.0.0.1; fall back to IPv4 only.
+  const listen = (/** @type {string} */ host) =>
+    new Promise((ok, fail) => {
+      const onError = (/** @type {Error} */ e) => fail(e);
+      server.once('error', onError);
+      server.listen(opts.port || 0, host, () => {
+        server.off('error', onError);
+        ok(null);
+      });
+    });
+  return (opts.host ? listen(opts.host) : listen('::').catch(() => listen('127.0.0.1'))).then(() => {
+    {
       const addr = /** @type {import('node:net').AddressInfo} */ (server.address());
-      resolve({
+      return {
         base: `http://127.0.0.1:${addr.port}`,
         close: () =>
           new Promise((done) => {
             for (const s of sockets) s.destroy();
             server.close(() => done());
           })
-      });
-    });
+      };
+    }
   });
 }
