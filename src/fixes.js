@@ -114,11 +114,18 @@ export function buildFix(page) {
   const p = page.parsed;
   const rules = new Set(page.findings.map((f) => f.rule));
   const missingKeys = new Set(page.findings.filter((f) => f.field).map((f) => /** @type {string} */ (f.field)));
-  const imageBad = [...rules].some((r) => r.startsWith('image-') && r !== 'image-aspect' && r !== 'image-large-file');
+  const FATAL = ['image-unreachable', 'image-blocked', 'image-not-image', 'image-svg', 'image-too-small', 'image-small', 'image-format', 'image-unmeasured', 'image-huge-file'];
+  const imageBad = FATAL.some((r) => rules.has(r));
+  const imageUrlFix = ['image-not-https', 'image-mixed-content', 'image-relative-url'].some((r) => rules.has(r));
 
-  const title = (p && (first(p, 'og:title') || first(p, 'title'))) || 'REPLACE: page title, about 60 characters';
+  const titleNeedsRewrite = rules.has('duplicate-title') || rules.has('title-is-site-name');
+  const descNeedsRewrite = rules.has('duplicate-description');
+  const title =
+    (!titleNeedsRewrite && p && (first(p, 'og:title') || first(p, 'title'))) ||
+    (titleNeedsRewrite ? 'REPLACE: a title unique to this page, about 60 characters' : 'REPLACE: page title, about 60 characters');
   const description =
-    (p && (first(p, 'og:description') || first(p, 'description'))) || 'REPLACE: one or two sentences about this page, about 100 characters';
+    (!descNeedsRewrite && p && (first(p, 'og:description') || first(p, 'description'))) ||
+    (descNeedsRewrite ? 'REPLACE: a description unique to this page, about 100 characters' : 'REPLACE: one or two sentences about this page, about 100 characters');
   const rawImage = p ? first(p, 'og:image') || first(p, 'twitter:image') : null;
   const imageAbs = rawImage ? toUrl(rawImage, page.finalUrl)?.toString() : null;
   const image = imageAbs && !imageBad ? imageAbs.replace(/^http:/i, 'https:') : 'https://REPLACE/path/to/preview-1200x630.jpg';
@@ -135,7 +142,7 @@ export function buildFix(page) {
 
   const lines = [
     ['title', `<title>${attr(p ? first(p, 'title') || title : title)}</title>`],
-    ['description', `<meta name="description" content="${attr(description)}">`],
+    ['description', `<meta name="description" content="${attr(descNeedsRewrite ? description : (p && first(p, 'description')) || description)}">`],
     ['canonical', `<link rel="canonical" href="${attr(canonical)}">`],
     ['og:type', `<meta property="og:type" content="${attr(ogType)}">`],
     ['og:site_name', `<meta property="og:site_name" content="${attr(siteName)}">`],
@@ -154,7 +161,7 @@ export function buildFix(page) {
 
   const changed = (/** @type {string} */ key) => {
     if (missingKeys.has(key)) return true;
-    if (key === 'og:image' && imageBad) return true;
+    if (key === 'og:image' && (imageBad || imageUrlFix)) return true;
     if (['og:image:width', 'og:image:height'].includes(key) && (rules.has('image-dimensions-mismatch') || imageBad)) return true;
     if (['og:url', 'canonical'].includes(key) && ['url-mismatch', 'canonical-mismatch', 'mixed-www', 'insecure-url-tag', 'relative-url-tag'].some((r) => rules.has(r)))
       return true;
