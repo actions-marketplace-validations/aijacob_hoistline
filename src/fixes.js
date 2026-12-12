@@ -45,7 +45,7 @@ const WP = {
   },
   firewall: {
     yoast: 'In Cloudflare, Security, WAF: add a custom rule that skips challenges for known social crawler user agents (facebookexternalhit, LinkedInBot, Twitterbot, WhatsApp, Slackbot, TelegramBot, Discordbot). In Wordfence, allowlist the same user agents.',
-    rankmath: 'In Cloudflare, Security, WAF: add a custom rule that skips challenges for known social crawler user agents. In Wordfence, allowlist the same user agents.'
+    rankmath: 'In Cloudflare, Security, WAF: add a custom rule that skips challenges for known social crawler user agents (facebookexternalhit, LinkedInBot, Twitterbot, WhatsApp, Slackbot, TelegramBot, Discordbot). In Wordfence, allowlist the same user agents.'
   },
   robots: {
     yoast: 'Edit robots.txt in Yoast SEO, Tools, File editor, and allow the blocked crawler.',
@@ -162,7 +162,7 @@ export function buildFix(page) {
   const changed = (/** @type {string} */ key) => {
     if (missingKeys.has(key)) return true;
     if (key === 'og:image' && (imageBad || imageUrlFix)) return true;
-    if (['og:image:width', 'og:image:height'].includes(key) && (rules.has('image-dimensions-mismatch') || imageBad)) return true;
+    if (['og:image:width', 'og:image:height'].includes(key) && (rules.has('image-dimensions-mismatch') || rules.has('missing-og-image-dimensions') || imageBad)) return true;
     if (['og:url', 'canonical'].includes(key) && ['url-mismatch', 'canonical-mismatch', 'mixed-www', 'insecure-url-tag', 'relative-url-tag'].some((r) => rules.has(r)))
       return true;
     if (key === 'og:title' && (rules.has('title-is-site-name') || rules.has('duplicate-title'))) return true;
@@ -175,7 +175,10 @@ export function buildFix(page) {
   const full = lines.map(([, l]) => l).join('\n');
 
   const wpKeys = [...new Set([...rules].map((r) => RULE_TO_WP[/** @type {keyof typeof RULE_TO_WP} */ (r)]).filter(Boolean))];
-  const wordpress = wpKeys.map((k) => ({ topic: k, ...WP[/** @type {keyof typeof WP} */ (k)] }));
+  const wordpress = wpKeys.map((k) => {
+    const step = WP[/** @type {keyof typeof WP} */ (k)];
+    return { topic: k, ...step, shared: step.yoast === step.rankmath };
+  });
   const snippets = [];
   if (rules.has('missing-theme-color')) {
     snippets.push({

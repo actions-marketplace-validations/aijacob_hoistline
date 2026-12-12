@@ -165,7 +165,7 @@ function pageSection(report, page, i, classFor, images) {
   const fixHtml = `
     ${fix.add.length ? `<div class="code"><div class="code-h"><span>Tags to add or change</span><button type="button" data-copy="${addId}">Copy</button></div><pre id="${addId}">${esc(fix.add.join('\n'))}</pre></div>` : ''}
     <details class="full"><summary>Full recommended head block</summary><div class="code"><div class="code-h"><span>Plain HTML, inside &lt;head&gt;</span><button type="button" data-copy="${fullId}">Copy</button></div><pre id="${fullId}">${esc(fix.full)}</pre></div></details>
-    ${fix.wordpress.length ? `<div class="wp"><h4>On WordPress</h4>${fix.wordpress.map((/** @type {any} */ w) => `<h5>${esc(TOPIC[w.topic] || w.topic)}</h5><dl><dt>Yoast SEO</dt><dd>${esc(w.yoast)}</dd><dt>Rank Math</dt><dd>${esc(w.rankmath)}</dd></dl>`).join('')}</div>` : ''}
+    ${fix.wordpress.length ? `<div class="wp"><h4>On WordPress</h4>${fix.wordpress.map((/** @type {any} */ w) => `<h5>${esc(TOPIC[w.topic] || w.topic)}</h5><dl>${w.shared ? `<dd>${esc(w.yoast)}</dd>` : `<dt>Yoast SEO</dt><dd>${esc(w.yoast)}</dd><dt>Rank Math</dt><dd>${esc(w.rankmath)}</dd>`}</dl>`).join('')}</div>` : ''}
     ${fix.snippets.map((/** @type {any} */ sn, /** @type {number} */ k) => `<div class="code"><div class="code-h"><span>${esc(sn.label)}</span><button type="button" data-copy="sn-${i}-${k}">Copy</button></div><pre id="sn-${i}-${k}">${esc(sn.code)}</pre></div>`).join('')}`;
 
   const hints = page.cacheHints

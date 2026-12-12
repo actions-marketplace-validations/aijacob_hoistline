@@ -88,8 +88,11 @@ export function toMarkdown(report, opts = {}) {
       out.push('WordPress:');
       out.push('');
       for (const w of page.fix.wordpress) {
-        out.push(`- Yoast SEO: ${w.yoast}`);
-        out.push(`- Rank Math: ${w.rankmath}`);
+        if (w.shared) out.push(`- ${w.yoast}`);
+        else {
+          out.push(`- Yoast SEO: ${w.yoast}`);
+          out.push(`- Rank Math: ${w.rankmath}`);
+        }
       }
     }
     for (const sn of page.fix?.snippets || []) {
