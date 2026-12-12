@@ -1,0 +1,67 @@
+{
+  "name": "hoistline",
+  "version": "0.1.0",
+  "description": "See your link before your audience does. Checks social link previews on every major platform using real crawler user agents.",
+  "keywords": [
+    "open-graph",
+    "og-image",
+    "twitter-card",
+    "link-preview",
+    "social-preview",
+    "meta-tags",
+    "seo",
+    "whatsapp",
+    "linkedin",
+    "wordpress",
+    "github-action",
+    "claude-code"
+  ],
+  "homepage": "https://github.com/aijacob/hoistline#readme",
+  "bugs": {
+    "url": "https://github.com/aijacob/hoistline/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/hoistline.git"
+  },
+  "license": "MIT",
+  "author": "Athul Iyju Jacob <aijacob@oldport.ae>",
+  "type": "module",
+  "bin": {
+    "hoistline": "bin/hoistline.js"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "src",
+    "assets",
+    "schema",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/test.js",
+    "docs:rules": "node scripts/gen-rules-doc.js",
+    "check:docs": "node scripts/check-docs.js",
+    "fixtures": "node scripts/serve-fixtures.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "htmlparser2": "^10.1.0"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  }
+}
