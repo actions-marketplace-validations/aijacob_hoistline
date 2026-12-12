@@ -140,6 +140,8 @@ function route(req, base) {
       return o({});
     case '/no-discord/page':
       return o({});
+    case '/private/thing':
+      return o({});
     case '/late':
       return html(page(head(base, { path: p }), '<h1>Late</h1>', `<style>${'.x{color:red}'.repeat(60000)}</style>\n    `));
     case '/body-meta':
