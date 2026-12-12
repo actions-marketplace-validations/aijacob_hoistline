@@ -149,7 +149,7 @@ runs:
 
     - name: Upload report
       if: always() && inputs.upload-artifact == 'true' && steps.run.outputs.html-report != ''
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.artifact-name }}
         path: |
