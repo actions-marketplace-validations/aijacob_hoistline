@@ -1,0 +1,175 @@
+name: hoistline link preview check
+description: See your link before your audience does. Check social link previews as every major crawler on each deploy preview.
+author: Athul Iyju Jacob <aijacob@oldport.ae>
+branding:
+  icon: flag
+  color: yellow
+
+inputs:
+  urls:
+    description: Page URLs to check, separated by spaces, commas or new lines. For deploy previews, pass the preview URL, for example github.event.deployment_status.environment_url.
+    required: false
+    default: ''
+  sitemap:
+    description: Sitemap or sitemap index URL.
+    required: false
+    default: ''
+  list:
+    description: Path to a text file with one URL per line.
+    required: false
+    default: ''
+  max-pages:
+    description: Maximum pages to check.
+    required: false
+    default: '50'
+  platforms:
+    description: Comma list of platforms (facebook,linkedin,x,whatsapp,slack,telegram,discord,imessage). Empty means all.
+    required: false
+    default: ''
+  fail-on:
+    description: Lowest severity that fails the step (error, warning, info or none).
+    required: false
+    default: error
+  rendered:
+    description: Also render with Playwright and flag JavaScript-only tags. Installs Chromium, which adds about a minute.
+    required: false
+    default: 'false'
+  timeout:
+    description: Per request timeout in milliseconds.
+    required: false
+    default: '10000'
+  whatsapp-max-kb:
+    description: Image size in KB that triggers the WhatsApp warning.
+    required: false
+    default: '300'
+  config:
+    description: Path to hoistline.config.json. Defaults to the file at the working directory root when present.
+    required: false
+    default: ''
+  working-directory:
+    description: Directory to run in.
+    required: false
+    default: '.'
+  html-report:
+    description: Path for the HTML preview report.
+    required: false
+    default: hoistline-report.html
+  json-report:
+    description: Path for the JSON report.
+    required: false
+    default: hoistline-report.json
+  upload-artifact:
+    description: Upload the HTML and JSON reports as a workflow artifact.
+    required: false
+    default: 'true'
+  artifact-name:
+    description: Name of the uploaded artifact.
+    required: false
+    default: hoistline-report
+  sarif:
+    description: Write SARIF and upload it to GitHub code scanning. Needs permissions security-events write.
+    required: false
+    default: 'false'
+  sarif-file:
+    description: Path for the SARIF file.
+    required: false
+    default: hoistline.sarif
+  comment:
+    description: Post a summary table on the pull request and update it in place on later runs. Needs permissions pull-requests write.
+    required: false
+    default: 'true'
+  pr-number:
+    description: Pull request number to comment on. Detected from the event when empty.
+    required: false
+    default: ''
+  token:
+    description: Token used for the pull request comment.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  errors:
+    description: Number of error findings.
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: Number of warning findings.
+    value: ${{ steps.run.outputs.warnings }}
+  info:
+    description: Number of info findings.
+    value: ${{ steps.run.outputs.info }}
+  exit-code:
+    description: 0 clean, 1 findings at or above fail-on, 2 tool error.
+    value: ${{ steps.run.outputs.exit-code }}
+  html-report:
+    description: Path of the HTML report.
+    value: ${{ steps.run.outputs.html-report }}
+  json-report:
+    description: Path of the JSON report.
+    value: ${{ steps.run.outputs.json-report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install hoistline
+      shell: bash
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+
+    - name: Install Playwright Chromium
+      if: inputs.rendered == 'true'
+      shell: bash
+      run: |
+        npm install --no-save --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH" playwright
+        node "$GITHUB_ACTION_PATH/node_modules/playwright/cli.js" install --with-deps chromium
+
+    - name: Check link previews
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        HL_URLS: ${{ inputs.urls }}
+        HL_SITEMAP: ${{ inputs.sitemap }}
+        HL_LIST: ${{ inputs.list }}
+        HL_MAX_PAGES: ${{ inputs.max-pages }}
+        HL_PLATFORMS: ${{ inputs.platforms }}
+        HL_FAIL_ON: ${{ inputs.fail-on }}
+        HL_RENDERED: ${{ inputs.rendered }}
+        HL_TIMEOUT: ${{ inputs.timeout }}
+        HL_WHATSAPP_MAX_KB: ${{ inputs.whatsapp-max-kb }}
+        HL_CONFIG: ${{ inputs.config }}
+        HL_HTML: ${{ inputs.html-report }}
+        HL_JSON: ${{ inputs.json-report }}
+        HL_SARIF: ${{ inputs.sarif }}
+        HL_SARIF_FILE: ${{ inputs.sarif-file }}
+        HL_COMMENT: ${{ inputs.comment }}
+        HL_PR_NUMBER: ${{ inputs.pr-number }}
+        HL_TOKEN: ${{ inputs.token }}
+        HL_ARTIFACT: ${{ inputs.upload-artifact }}
+        HL_ARTIFACT_NAME: ${{ inputs.artifact-name }}
+      run: node "$GITHUB_ACTION_PATH/action/run.js"
+
+    - name: Upload report
+      if: always() && inputs.upload-artifact == 'true' && steps.run.outputs.html-report != ''
+      uses: actions/upload-artifact@v6
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: |
+          ${{ steps.run.outputs.html-report }}
+          ${{ steps.run.outputs.json-report }}
+        if-no-files-found: warn
+
+    - name: Upload SARIF
+      if: always() && inputs.sarif == 'true' && steps.run.outputs.sarif-file != ''
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.run.outputs.sarif-file }}
+        category: hoistline
+
+    - name: Fail on findings
+      if: steps.run.outputs.exit-code != '0'
+      shell: bash
+      env:
+        HL_EXIT: ${{ steps.run.outputs.exit-code }}
+        HL_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        if [ "$HL_EXIT" = "2" ]; then echo "hoistline could not complete the check. See the step log above."; else echo "hoistline found issues at or above fail-on: $HL_FAIL_ON."; fi
+        exit 1
